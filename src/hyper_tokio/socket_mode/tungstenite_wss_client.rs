@@ -160,18 +160,18 @@ where
             if let Some(wss_stream) = maybe_stream {
                 return Ok(wss_stream);
             } else if !destroyed.load(Ordering::Relaxed) {
-                trace!(
-                    slack_wss_client_id = identity.id.to_string().as_str(),
-                    "[{}] Reconnecting after {} seconds...",
-                    identity.id.to_string(),
-                    identity.config.reconnect_timeout_in_seconds
-                );
-                let mut interval = tokio::time::interval(std::time::Duration::from_secs(
-                    identity.config.reconnect_timeout_in_seconds,
-                ));
-
-                interval.tick().await;
-                interval.tick().await;
+                if identity.config.reconnect_timeout_in_seconds > 0 {
+                    trace!(
+                        slack_wss_client_id = identity.id.to_string().as_str(),
+                        "[{}] Reconnecting after {} seconds...",
+                        identity.id.to_string(),
+                        identity.config.reconnect_timeout_in_seconds
+                    );
+                    tokio::time::sleep(std::time::Duration::from_secs(
+                        identity.config.reconnect_timeout_in_seconds,
+                    ))
+                    .await;
+                }
 
                 maybe_stream = Self::try_to_connect(identity, listener_environment.clone()).await;
             } else {
