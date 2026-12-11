@@ -406,9 +406,9 @@ where
                             );
                         }
                         Err(err) => {
-                            error!(
+                            debug!(
                                 slack_wss_client_id = thread_identity.id.to_string().as_str(),
-                                "[{}] Slack WSS error: {:?}",
+                                "[{}] WSS channel failed, reconnecting: {:?}",
                                 thread_identity.id.to_string(),
                                 err
                             );
