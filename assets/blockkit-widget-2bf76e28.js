@@ -146,7 +146,7 @@
           .map(function (e) {
             return e.message;
           })
-          .join("\n") + " — open an issue if this block should be supported.";
+          .join("\n") + ". Open an issue if this block should be supported.";
     }
     envelope.warnings.forEach(function (w) {
       ui.warnings.appendChild(element("li", null, w.message));
