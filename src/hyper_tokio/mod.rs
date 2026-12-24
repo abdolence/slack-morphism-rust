@@ -18,6 +18,8 @@ pub mod listener;
 mod ratectl;
 pub mod scroller_ext;
 mod socket_mode;
+#[cfg(feature = "rustls-native-certs")]
+mod tls;
 
 use crate::listener::SlackClientEventsListenerEnvironment;
 pub use listener::chain_service_routes_fn;
