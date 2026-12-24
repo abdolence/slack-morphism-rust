@@ -37,7 +37,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-cf8b8463.js";
+            window.path_to_searchindex_js = "searchindex-3c771c5b.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-132cf9d3.js"></script>
@@ -336,11 +336,9 @@ async fn example() -&gt; Result&lt;(), Box&lt;dyn std::error::Error + Send + Syn
 <h1 id="block-kit-support"><a class="header" href="#block-kit-support">Block Kit support</a></h1>
 <p>Slack Block Kit messages and views are JSON documents built from a fixed set
 of block and element types. This library models each of those types as a
-Rust struct or enum, and provides a small set of macros — <code>slack_blocks!</code>,
-<code>md!</code>, <code>pt!</code> — to build the <code>Vec</code> of blocks or elements each block-holding
-type expects, without writing <code>.into()</code> on every item by hand.</p>
-<p>Everything below is real, compiling code. Run it yourself from
-<code>examples/blocks_showcase.rs</code>, or copy any snippet directly.</p>
+Rust struct or enum, and provides the macros <code>slack_blocks!</code>, <code>md!</code> and <code>pt!</code>
+to build the <code>Vec</code> of blocks or elements each block-holding type expects,
+without writing <code>.into()</code> on every item by hand.</p>
 <h2 id="from-json-to-rust"><a class="header" href="#from-json-to-rust">From JSON to Rust</a></h2>
 <p>Take a very simple block, as Slack’s Block Kit Builder shows it:</p>
 <pre><code class="language-json">{
@@ -392,11 +390,8 @@ let request = SlackApiChatPostMessageRequest::new("#general".into(), content);
 session.chat_post_message(&amp;request).await?;
 <span class="boring">Ok(())
 </span><span class="boring">}</span></code></pre>
-<p>The rest of this page builds up from here: how text objects work, how
-<code>slack_blocks!</code> builds lists, and how each block and element family is
-constructed.</p>
 <h2 id="text-objects"><a class="header" href="#text-objects">Text objects</a></h2>
-<p>Block Kit has two flavors of text: <code>mrkdwn</code> (Slack’s own markdown) and
+<p>Block Kit has two flavours of text: <code>mrkdwn</code> (Slack’s own markdown) and
 <code>plain_text</code>. The library models them as <code>SlackBlockMarkDownText</code> and
 <code>SlackBlockPlainText</code>, and the <code>md!</code> and <code>pt!</code> macros build them:</p>
 <pre><code class="language-rust noplaypen">use slack_morphism::prelude::*;
@@ -439,19 +434,19 @@ assert_eq!(blocks.len(), 5);</code></pre>
 item does, only when <code>pred</code> is true; neither <code>pred</code> nor <code>item</code> is
 evaluated when it is false.</li>
 <li><code>..iter</code> splices every element of an iterator or <code>Vec</code> in, each converted
-via <code>.into()</code> — useful for building a run of blocks from data instead of
+via <code>.into()</code>. It is useful for building a run of blocks from data instead of
 writing them out by hand, or for spreading in blocks assembled elsewhere,
 as in <a href="#templates">Templates</a> below.</li>
 </ul>
 <p>These forms mix freely in one list. An older <code>some(item)</code> / <code>some_into(item)</code>
 / <code>optionally_into(pred =&gt; item)</code> syntax still works and appears throughout
 older code and examples; prefer the bare form above in new code.</p>
-<p>One limit worth knowing up front: a bare <code>md!(..)</code> or <code>pt!(..)</code> call cannot
+<p>A bare <code>md!(..)</code> or <code>pt!(..)</code> call cannot
 be a list item directly, because its expansion already ends in an untyped
 <code>.into()</code> and the compiler has nothing left to infer the item type from
 (<code>E0283</code>). This only matters for a list whose items are text objects
-themselves, such as a context block’s elements or a section’s fields — give
-the list an explicit element type instead, as in
+themselves, such as a context block’s elements or a section’s fields. For
+these, give the list an explicit element type, as in
 <code>SlackContextBlock::new(vec![md!("hi")])</code> or
 <code>.with_fields(vec![md!("hi")])</code>, both used below.</p>
 <h2 id="sections"><a class="header" href="#sections">Sections</a></h2>
@@ -470,8 +465,8 @@ let section = SlackSectionBlock::new()
 
 let block: SlackBlock = section.into();</code></pre>
 <h2 id="actions-and-inputs"><a class="header" href="#actions-and-inputs">Actions and inputs</a></h2>
-<p>Action blocks hold interactive elements — buttons, selects, pickers. Input
-blocks pair one element with a required label, for use in modals.</p>
+<p>Action blocks hold interactive elements such as buttons, selects and pickers.
+Input blocks pair one element with a required label, for use in modals.</p>
 <pre><code class="language-rust noplaypen">use slack_morphism::prelude::*;
 
 let approve = SlackBlockButtonElement::new(pt!("Approve"))
@@ -605,10 +600,9 @@ let content = message.render_template();
 assert_eq!(content.blocks.map(|b| b.len()), Some(3));</code></pre>
 <h2 id="views-and-modals"><a class="header" href="#views-and-modals">Views and modals</a></h2>
 <p>A modal is a <code>SlackModalView</code>: a title, a list of blocks (typically inputs),
-and optional submit/close button text. Opening one requires a <code>trigger_id</code>
-from the interaction that triggered it — a button click or a shortcut
-invocation, not something you can obtain outside of a live request. Publishing
-a home tab view uses <code>views.publish</code> and a user id instead:</p>
+and optional submit/close button text. Opening one requires the <code>trigger_id</code>
+of a live interaction, such as a button click or a shortcut invocation.
+Publishing a home tab view uses <code>views.publish</code> and a user id instead:</p>
 <pre><code class="language-rust no_run noplaypen">use slack_morphism::prelude::*;
 
 <span class="boring">#[tokio::main]
