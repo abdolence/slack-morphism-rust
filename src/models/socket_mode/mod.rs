@@ -1,6 +1,7 @@
 use rsb_derive::Builder;
 use serde::{Deserialize, Serialize};
 use serde_with::skip_serializing_none;
+use std::str::FromStr;
 
 use crate::events::{
     SlackCommandEvent, SlackCommandEventResponse, SlackInteractionEvent, SlackInteractionResponse,
@@ -71,8 +72,8 @@ pub struct SlackSocketModeEventCommonAcknowledge {
     pub envelope_id: SlackSocketModeEnvelopeId,
 }
 
-impl TryFrom<&str> for SlackSocketModeEventCommonAcknowledge {
-    type Error = serde_json::Error;
+impl FromStr for SlackSocketModeEventCommonAcknowledge {
+    type Err = serde_json::Error;
 
     /// Builds an acknowledgement for a frame the listener could not otherwise parse
     /// (an unrecognised `type`, or a known `type` whose payload does not match its
@@ -80,7 +81,7 @@ impl TryFrom<&str> for SlackSocketModeEventCommonAcknowledge {
     /// every other field, and any non-object shape, is ignored. Frames that carry no
     /// envelope id (`hello`, `disconnect`) or are not JSON at all yield an error,
     /// since there is nothing to acknowledge.
-    fn try_from(frame: &str) -> Result<Self, Self::Error> {
+    fn from_str(frame: &str) -> Result<Self, Self::Err> {
         #[derive(Deserialize)]
         struct EnvelopeIdProbe {
             envelope_id: SlackSocketModeEnvelopeId,
@@ -198,11 +199,11 @@ mod test {
     }
 
     #[test]
-    fn test_ack_try_from_frame_with_envelope_id() {
+    fn test_ack_from_str_frame_with_envelope_id() {
         let frame = r#"{"type":"something_new","envelope_id":"57d6a792-4d35-4d0b-b6aa-3361493e1caf","payload":{"x":1}}"#;
 
         assert_eq!(
-            SlackSocketModeEventCommonAcknowledge::try_from(frame).unwrap(),
+            SlackSocketModeEventCommonAcknowledge::from_str(frame).unwrap(),
             SlackSocketModeEventCommonAcknowledge::new(SlackSocketModeEnvelopeId(
                 "57d6a792-4d35-4d0b-b6aa-3361493e1caf".into()
             ))
@@ -210,14 +211,14 @@ mod test {
     }
 
     #[test]
-    fn test_ack_try_from_frame_without_envelope_id() {
+    fn test_ack_from_str_frame_without_envelope_id() {
         let frame = r#"{"type":"hello","num_connections":1}"#;
 
-        assert!(SlackSocketModeEventCommonAcknowledge::try_from(frame).is_err());
+        assert!(SlackSocketModeEventCommonAcknowledge::from_str(frame).is_err());
     }
 
     #[test]
-    fn test_ack_try_from_non_json_frame() {
-        assert!(SlackSocketModeEventCommonAcknowledge::try_from("not json").is_err());
+    fn test_ack_from_str_non_json_frame() {
+        assert!(SlackSocketModeEventCommonAcknowledge::from_str("not json").is_err());
     }
 }

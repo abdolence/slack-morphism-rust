@@ -242,8 +242,9 @@ where
                 },
                 Err(e) => {
                     // Take the ack from a borrow before the body moves into the error.
-                    let ack =
-                        SlackSocketModeEventCommonAcknowledge::try_from(message_body.as_str()).ok();
+                    let ack = message_body
+                        .parse::<SlackSocketModeEventCommonAcknowledge>()
+                        .ok();
                     self.listener_environment.error_handler.clone()(
                         SlackClientProtocolError::new(e)
                             .with_json_body(message_body)
