@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-f12fba2d.js";
+            window.path_to_searchindex_js = "searchindex-623bbe4a.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-132cf9d3.js"></script>
@@ -190,8 +190,8 @@
 <pre><code class="language-rust noplaypen">
     let proxy = {
         let https_connector = hyper_rustls::HttpsConnectorBuilder::new()
-            .with_native_roots()?
-            .https_only()
+            .with_provider_and_native_roots(rustls::crypto::aws_lc_rs::default_provider())?
+            .https_or_http()
             .enable_http1()
             .build();
 
@@ -206,6 +206,8 @@
         SlackClientHyperConnector::with_connector(proxy)
     );
     </code></pre>
+<p>The crypto provider in this snippet covers only TLS to an <code>https://</code> proxy, while TLS to Slack through the proxy is done
+by <code>hyper-proxy2</code>, with native-tls (the platform’s TLS library) by default and without the TLS settings of this library.</p>
 <p>Please note that this configuration available only for Slack Client, and doesn’t work for Socket Mode (WS) mode.</p>
 
                     </main>
