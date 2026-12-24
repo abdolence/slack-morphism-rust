@@ -24,6 +24,8 @@ jobs:
       - run: cargo check --no-default-features --features axum
       - run: cargo check --no-default-features --features hyper-base
       - run: cargo check --no-default-features --features axum-base
+      - run: cargo clippy --no-default-features --features hyper-base,rustls-native-certs-ring -- -Dwarnings && cargo test --no-default-features --features hyper-base,rustls-native-certs-ring
+      - run: cargo check --no-default-features --features axum-base,rustls-native-certs-ring
   blockkit-to-rust:
     runs-on: ubuntu-latest
     steps:
