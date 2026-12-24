@@ -1,7 +1,5 @@
 # Contributing
 
-This document describes how you can help:
-
 * [Analyse issues](#analyse-issues)
 * [Report an issue](#report-an-issue)
 * [Contribute code](#contribute-code)

@@ -2,12 +2,9 @@
 
 Slack Block Kit messages and views are JSON documents built from a fixed set
 of block and element types. This library models each of those types as a
-Rust struct or enum, and provides a small set of macros — `slack_blocks!`,
-`md!`, `pt!` — to build the `Vec` of blocks or elements each block-holding
-type expects, without writing `.into()` on every item by hand.
-
-Everything below is real, compiling code. Run it yourself from
-`examples/blocks_showcase.rs`, or copy any snippet directly.
+Rust struct or enum, and provides the macros `slack_blocks!`, `md!` and `pt!`
+to build the `Vec` of blocks or elements each block-holding type expects,
+without writing `.into()` on every item by hand.
 
 ## From JSON to Rust
 
@@ -74,13 +71,9 @@ session.chat_post_message(&request).await?;
 # }
 ```
 
-The rest of this page builds up from here: how text objects work, how
-`slack_blocks!` builds lists, and how each block and element family is
-constructed.
-
 ## Text objects
 
-Block Kit has two flavors of text: `mrkdwn` (Slack's own markdown) and
+Block Kit has two flavours of text: `mrkdwn` (Slack's own markdown) and
 `plain_text`. The library models them as `SlackBlockMarkDownText` and
 `SlackBlockPlainText`, and the `md!` and `pt!` macros build them:
 
@@ -133,7 +126,7 @@ assert_eq!(blocks.len(), 5);
   item does, only when `pred` is true; neither `pred` nor `item` is
   evaluated when it is false.
 - `..iter` splices every element of an iterator or `Vec` in, each converted
-  via `.into()` — useful for building a run of blocks from data instead of
+  via `.into()`. It is useful for building a run of blocks from data instead of
   writing them out by hand, or for spreading in blocks assembled elsewhere,
   as in [Templates](#templates) below.
 
@@ -141,12 +134,12 @@ These forms mix freely in one list. An older `some(item)` / `some_into(item)`
 / `optionally_into(pred => item)` syntax still works and appears throughout
 older code and examples; prefer the bare form above in new code.
 
-One limit worth knowing up front: a bare `md!(..)` or `pt!(..)` call cannot
+A bare `md!(..)` or `pt!(..)` call cannot
 be a list item directly, because its expansion already ends in an untyped
 `.into()` and the compiler has nothing left to infer the item type from
 (`E0283`). This only matters for a list whose items are text objects
-themselves, such as a context block's elements or a section's fields — give
-the list an explicit element type instead, as in
+themselves, such as a context block's elements or a section's fields. For
+these, give the list an explicit element type, as in
 `SlackContextBlock::new(vec![md!("hi")])` or
 `.with_fields(vec![md!("hi")])`, both used below.
 
@@ -172,8 +165,8 @@ let block: SlackBlock = section.into();
 
 ## Actions and inputs
 
-Action blocks hold interactive elements — buttons, selects, pickers. Input
-blocks pair one element with a required label, for use in modals.
+Action blocks hold interactive elements such as buttons, selects and pickers.
+Input blocks pair one element with a required label, for use in modals.
 
 ```rust,noplaypen
 use slack_morphism::prelude::*;
@@ -333,10 +326,9 @@ assert_eq!(content.blocks.map(|b| b.len()), Some(3));
 ## Views and modals
 
 A modal is a `SlackModalView`: a title, a list of blocks (typically inputs),
-and optional submit/close button text. Opening one requires a `trigger_id`
-from the interaction that triggered it — a button click or a shortcut
-invocation, not something you can obtain outside of a live request. Publishing
-a home tab view uses `views.publish` and a user id instead:
+and optional submit/close button text. Opening one requires the `trigger_id`
+of a live interaction, such as a button click or a shortcut invocation.
+Publishing a home tab view uses `views.publish` and a user id instead:
 
 ```rust,no_run,noplaypen
 use slack_morphism::prelude::*;
