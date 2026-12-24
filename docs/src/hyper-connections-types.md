@@ -32,4 +32,7 @@ For example for proxy server config it might be used as:
     
 ```
 
+The crypto provider in this snippet covers only TLS to an `https://` proxy, while TLS to Slack through the proxy is done
+by `hyper-proxy2`, with native-tls (the platform's TLS library) by default and without the TLS settings of this library.
+
 Please note that this configuration available only for Slack Client, and doesn't work for Socket Mode (WS) mode.

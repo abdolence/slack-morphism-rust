@@ -45,9 +45,24 @@ The limits:
   the one rustls keeps for the whole process, takes precedence over aws-lc-rs. The application or another library can
   install it.
 
+### Other crates that enable ring
+Another dependency can enable `rustls/ring`, which compiles both ring and aws-lc-rs into the application. rustls cannot
+choose between them on its own, so code that calls `rustls::ClientConfig::builder()` without a process default provider
+panics. Such an application must install one at startup, with
+`rustls::crypto::aws_lc_rs::default_provider().install_default()`. Installing ring as the default turns post-quantum key
+exchange off for Slack connections too.
+
+That call needs `rustls` as a dependency of the application. Its default features would also enable TLS 1.2 for Slack
+connections, so leave them off:
+
+```toml
+[dependencies]
+rustls = { version = "0.23", default-features = false, features = ["std", "aws_lc_rs"] }
+```
+
 ### Refusing classical key exchange
-To fail a connection instead of falling back, add `rustls` to the application and install a process default provider
-that offers X25519MLKEM768 only, before creating the client:
+To fail a connection instead of falling back, add `rustls` as above and install a process default provider that offers
+X25519MLKEM768 only, before creating the client:
 
 ```rust,noplaypen
 let provider = rustls::crypto::CryptoProvider {
@@ -63,8 +78,8 @@ provider
 This also restricts every other library in the application that uses the process default.
 
 ### Using the ring crypto provider
-The [ring](https://github.com/briansmith/ring) provider has no post-quantum key exchange. To use it instead of
-aws-lc-rs:
+The [ring](https://github.com/briansmith/ring) provider has no post-quantum key exchange. It is for targets where
+building `aws-lc-sys`, the native C library behind aws-lc-rs, is a problem. To use it instead of aws-lc-rs:
 
 ```toml
 [dependencies]
@@ -76,5 +91,15 @@ enabled, for example through another crate in the dependency tree, aws-lc-rs is 
 
 ### Your own TLS configuration
 `hyper-base` and `axum-base` alone include no TLS configuration. `SlackClientHyperConnector::new()` is not available,
-so the client is created with `SlackClientHyperConnector::with_connector`. Socket Mode then needs a TLS feature of
-`tokio-tungstenite` enabled by the application.
+so the client is created with `SlackClientHyperConnector::with_connector`. Socket Mode then needs:
+
+- a TLS feature of `tokio-tungstenite` enabled by the application;
+- with a rustls TLS feature, also exactly one of the `rustls` features `aws_lc_rs` and `ring`, or an installed process
+  default provider. The `tokio-tungstenite` features enable no crypto provider, and without one Socket Mode panics and
+  never connects.
+
+With `rustls-native-certs` or `rustls-native-certs-ring` enabled, Socket Mode always uses rustls with the platform's root
+certificates. TLS features the application enables on `tokio-tungstenite` have no effect, such as native-tls (the
+platform's TLS library) or webpki roots (Mozilla's root certificates compiled into the binary). Applications that need
+them, for example in a container without a CA bundle (the file of trusted root certificates), use `hyper-base` or
+`axum-base` with their own TLS configuration.

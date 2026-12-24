@@ -6,7 +6,7 @@ use hyper_rustls::ConfigBuilderExt;
 use rustls::crypto::CryptoProvider;
 use rustls::ClientConfig;
 
-/// A client configuration that trusts the platform's root certificates.
+/// Fails when no root certificate can be loaded from the platform.
 pub fn native_roots_client_config() -> std::io::Result<ClientConfig> {
     Ok(
         ClientConfig::builder_with_provider(default_crypto_provider())
