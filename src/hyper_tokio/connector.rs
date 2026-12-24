@@ -1,6 +1,6 @@
 use crate::errors::*;
 use crate::hyper_tokio::ratectl::SlackTokioRateController;
-#[cfg(feature = "rustls-native-certs")]
+#[cfg(feature = "__rustls-native-roots")]
 use crate::hyper_tokio::tls::native_roots_client_config;
 use crate::hyper_tokio::Body;
 use crate::models::{SlackClientId, SlackClientSecret};
@@ -40,7 +40,7 @@ pub struct SlackClientHyperConnector<H: Send + Sync + Clone + connect::Connect> 
 pub type SlackClientHyperHttpsConnector =
     SlackClientHyperConnector<HttpsConnector<connect::HttpConnector>>;
 
-#[cfg(feature = "rustls-native-certs")]
+#[cfg(feature = "__rustls-native-roots")]
 impl SlackClientHyperConnector<HttpsConnector<connect::HttpConnector>> {
     pub fn new() -> std::io::Result<Self> {
         let https_connector = hyper_rustls::HttpsConnectorBuilder::new()

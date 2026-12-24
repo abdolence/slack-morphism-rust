@@ -25,10 +25,35 @@ fn default_crypto_provider() -> Arc<CryptoProvider> {
         .unwrap_or_else(|| Arc::new(bundled_crypto_provider()))
 }
 
+/// With both provider features enabled, aws-lc-rs wins: it has post-quantum key exchange.
+#[cfg(feature = "rustls-native-certs")]
 fn bundled_crypto_provider() -> CryptoProvider {
-    // Deprecated for its lack of post-quantum key exchange.
-    #[allow(deprecated)]
-    let ring_provider = rustls::crypto::ring::default_provider;
+    rustls::crypto::aws_lc_rs::default_provider()
+}
 
-    ring_provider()
+// rustls deprecates ring for its lack of post-quantum key exchange, which choosing
+// `rustls-native-certs-ring` accepts.
+#[cfg(not(feature = "rustls-native-certs"))]
+#[allow(deprecated)]
+fn bundled_crypto_provider() -> CryptoProvider {
+    rustls::crypto::ring::default_provider()
+}
+
+#[cfg(all(test, feature = "rustls-native-certs"))]
+mod tests {
+    use super::*;
+    use rustls::NamedGroup;
+
+    #[test]
+    fn post_quantum_key_exchange_is_preferred() {
+        let config = native_roots_client_config().unwrap();
+
+        let preferred_group = config
+            .crypto_provider()
+            .kx_groups
+            .first()
+            .map(|group| group.name());
+
+        assert_eq!(preferred_group, Some(NamedGroup::X25519MLKEM768));
+    }
 }

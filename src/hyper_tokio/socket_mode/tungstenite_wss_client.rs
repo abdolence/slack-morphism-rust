@@ -1,6 +1,6 @@
 use crate::api::SlackApiAppsConnectionOpenRequest;
 use crate::errors::*;
-#[cfg(feature = "rustls-native-certs")]
+#[cfg(feature = "__rustls-native-roots")]
 use crate::hyper_tokio::tls::native_roots_client_config;
 use crate::listener::SlackClientEventsListenerEnvironment;
 use crate::*;
@@ -157,7 +157,7 @@ where
 
     /// Passes the TLS configuration explicitly: `connect_async` leaves the choice of crypto
     /// provider to rustls, which panics when more than one is compiled in.
-    #[cfg(feature = "rustls-native-certs")]
+    #[cfg(feature = "__rustls-native-roots")]
     async fn connect_websocket(url: &str) -> tungstenite::Result<SlackWssHandshake> {
         let tls_config = native_roots_client_config()?;
 
@@ -170,7 +170,7 @@ where
         .await
     }
 
-    #[cfg(not(feature = "rustls-native-certs"))]
+    #[cfg(not(feature = "__rustls-native-roots"))]
     async fn connect_websocket(url: &str) -> tungstenite::Result<SlackWssHandshake> {
         connect_async(url).await
     }
