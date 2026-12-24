@@ -78,8 +78,8 @@ const HEADER_DOC: &str = "\
 ";
 
 /// Covered fixtures name the same handful of `parse_*` helpers, and
-/// `SKIPPED_FIXTURES` can leave a whole `FixtureKind` with nothing covered —
-/// generated code is not exempt from clippy, so an unused import here would
+/// `SKIPPED_FIXTURES` can leave a whole `FixtureKind` with nothing covered.
+/// Generated code is not exempt from clippy, so an unused import here would
 /// fail the gate as surely as one in hand-written code.
 pub fn render_generated_fixtures() -> Result<String, ConvertError> {
     let covered: Vec<(&str, FixtureKind)> = FIXTURE_KINDS

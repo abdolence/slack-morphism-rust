@@ -24,7 +24,7 @@ pub struct SlackAccessibilityLabel(pub String);
 pub struct SlackHeaderLevel(pub u8);
 
 /// Blocks are internally tagged by `type`. A block whose `type` the crate does
-/// not model — or whose body does not match its known `type` — lands in
+/// not model, or whose body does not match its known `type`, is read as
 /// [`SlackBlock::Unknown`] with its raw JSON instead of failing the whole
 /// `Vec<SlackBlock>`. `Unknown` must stay the last variant.
 #[derive(Debug, PartialEq, Clone, Serialize, Deserialize)]

@@ -189,7 +189,7 @@ pub struct SlackBlockSuggestionOptionGroups {
 ///
 /// [`SlackInteractionResponse::Empty`] has no wire representation: transports turn it
 /// into an empty HTTP 200 or a bare Socket Mode acknowledgement, and serialising it
-/// directly is an error rather than a silent `null`.
+/// directly returns an error rather than writing `null`.
 #[derive(Debug, PartialEq, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum SlackInteractionResponse {

@@ -49,10 +49,10 @@ pub fn classify(root: &Value) -> Result<InputShape, ConvertError> {
 /// Every path present in `input` and absent from `reparsed`.
 ///
 /// No block struct sets `deny_unknown_fields`, so a field the crate does not
-/// model deserializes without complaint and then vanishes on the way back out.
-/// Comparing the input with a re-serialization of what was parsed is the only
-/// way to see it. Object keys come out in `serde_json::Map`'s own order —
-/// sorted, since this crate does not enable `preserve_order`.
+/// model deserialises without an error and is missing when serialised again.
+/// Comparing the input with a re-serialisation of what was parsed is the only
+/// way to see it. Object keys come out in `serde_json::Map`'s own order, which
+/// is sorted because this crate does not enable `preserve_order`.
 pub fn dropped_paths(input: &Value, reparsed: &Value, base: &str) -> Vec<String> {
     let mut out = Vec::new();
     match (input, reparsed) {

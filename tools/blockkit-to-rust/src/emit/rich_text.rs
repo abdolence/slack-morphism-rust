@@ -23,8 +23,8 @@ pub fn emit_slack_rich_text_block(v: &SlackRichTextBlock, ctx: &mut Ctx) -> Expr
     call.into()
 }
 
-/// Every arm is spelled out: a new `SlackRichTextElement` variant must fail
-/// to compile here rather than fall into a silent default.
+/// Every arm is spelled out so that a new `SlackRichTextElement` variant
+/// fails to compile here.
 pub fn emit_slack_rich_text_element(v: &SlackRichTextElement, ctx: &mut Ctx) -> Expr {
     match v {
         SlackRichTextElement::Section(e) => emit_slack_rich_text_section(e, ctx),
@@ -60,8 +60,8 @@ pub fn emit_slack_rich_text_list_style(v: &SlackRichTextListStyle) -> Expr {
     }
 }
 
-/// Every arm is spelled out: a new `SlackRichTextListElement` variant must
-/// fail to compile here rather than fall into a silent default.
+/// Every arm is spelled out so that a new `SlackRichTextListElement` variant
+/// fails to compile here.
 pub fn emit_slack_rich_text_list_element(v: &SlackRichTextListElement, ctx: &mut Ctx) -> Expr {
     match v {
         SlackRichTextListElement::Section(section) => match collapsible_text(section) {
@@ -405,8 +405,8 @@ pub fn emit_slack_rich_text_message_mention(
     call.into()
 }
 
-/// Every arm is spelled out: a new `SlackRichTextInlineElement` variant must
-/// fail to compile here rather than fall into a silent default.
+/// Every arm is spelled out so that a new `SlackRichTextInlineElement` variant
+/// fails to compile here.
 pub fn emit_slack_rich_text_inline_element(v: &SlackRichTextInlineElement, ctx: &mut Ctx) -> Expr {
     match v {
         SlackRichTextInlineElement::Text(e) => emit_slack_rich_text_text(e, true, ctx),

@@ -387,8 +387,8 @@ pub fn emit_slack_block_icon_button_element(
     call.into()
 }
 
-/// Every arm is spelled out: a new `SlackContextActionBlockElement` variant
-/// must fail to compile here rather than fall into a silent default.
+/// Every arm is spelled out so that a new `SlackContextActionBlockElement`
+/// variant fails to compile here.
 pub fn emit_slack_context_action_block_element(
     v: &SlackContextActionBlockElement,
     ctx: &mut Ctx,

@@ -92,9 +92,9 @@ macro_rules! slack_block_item {
 ///   bare item does, only when `pred` is true, evaluating neither `pred` nor
 ///   `item` otherwise. `Into::into` is the identity conversion for an
 ///   already-typed item, so `item` may be a block struct or an already-built
-///   target type; the one thing it cannot be is an expression that itself
-///   ends in an untyped `.into()`, such as `md!(..)`/`pt!(..)` — the same
-///   limit a bare item has (see [`md!`]).
+///   target type. It cannot be an expression that itself ends in an untyped
+///   `.into()`, such as `md!(..)`/`pt!(..)`. A bare item has the same limit
+///   (see [`md!`]).
 /// - **Legacy keyword form**: `some(item)`, `some_into(item)`,
 ///   `optionally(pred => item)`, `optionally_into(pred => item)`, matching
 ///   [`slack_block_item!`].

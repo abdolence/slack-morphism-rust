@@ -69,7 +69,7 @@ pub fn datetime_expr(dt: &SlackDateTime, ctx: &mut Ctx) -> Expr {
 
 /// `pt!(t)` when the object carries nothing but text, the builder form
 /// otherwise. Under `emoji_true_is_default` an `"emoji": true` counts as
-/// nothing, which is what keeps Block Kit Builder labels compact.
+/// nothing, so Block Kit Builder labels stay compact.
 pub fn plain_text(v: &SlackBlockPlainText, ctx: &mut Ctx) -> Expr {
     let SlackBlockPlainText { text, emoji } = v;
     let emoji_is_noise = ctx.options.emoji_true_is_default && *emoji == Some(true);

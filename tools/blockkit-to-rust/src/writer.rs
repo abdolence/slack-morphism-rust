@@ -1,6 +1,6 @@
 //! Turns an [`Expr`] tree into Rust source at a given indent.
 //!
-//! The width rule and the escaping rule live here and nowhere else: a visitor
+//! The width rule and the escaping rule are applied only here: a visitor
 //! describes structure and never decides layout.
 
 const DEFAULT_WIDTH: usize = 100;

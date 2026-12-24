@@ -178,7 +178,7 @@ impl Display for SlackEventAbsentSignatureError {
 
 impl Error for SlackEventAbsentSignatureError {}
 
-/// The expected signature for the request is deliberately not carried by this
+/// The expected signature for the request is not carried by this
 /// error: any `Debug`/`Display` of it (as a default listener error handler
 /// does) would hand out a valid signature for the same request body and
 /// timestamp. The received signature is kept only as a short prefix for the

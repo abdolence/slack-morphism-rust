@@ -8,8 +8,8 @@ use crate::raw;
 use crate::writer::{Call, Expr, ListKind};
 use crate::Ctx;
 
-/// Every arm is spelled out: a new `SlackBlock` variant must fail to compile
-/// here rather than fall into a silent default.
+/// Every arm is spelled out so that a new `SlackBlock` variant fails to
+/// compile here.
 pub fn emit_slack_block(v: &SlackBlock, ctx: &mut Ctx) -> Expr {
     match v {
         SlackBlock::Section(b) => emit_slack_section_block(b, ctx),
