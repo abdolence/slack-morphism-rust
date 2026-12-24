@@ -1687,7 +1687,7 @@ pub enum SlackTaskCardStatus {
 }
 
 /// Icon shown on a task card, serialised as `{"type":"icon","name":"<icon name>"}`.
-/// `name` is an icon name, not a URL.
+/// `name` takes the name of an icon. It does not take a URL.
 #[derive(Debug, PartialEq, Clone, Serialize, Deserialize, Builder)]
 #[serde(tag = "type", rename = "icon")]
 pub struct SlackTaskCardIcon {

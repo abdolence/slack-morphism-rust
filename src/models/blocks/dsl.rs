@@ -8,7 +8,7 @@
 ///
 /// Because the expansion already ends in an untyped `.into()`, a bare
 /// `md!(..)` item cannot be placed directly into `slack_blocks!` for a
-/// text-only list — the compiler has nothing to infer the target type from
+/// text-only list: the compiler has nothing to infer the target type from
 /// (`E0283`). Wrap it with `some(..)` (`slack_blocks![some(md!("hi"))]`) or
 /// give the list an explicit element type, e.g.
 /// `SlackContextBlock::new(vec![md!("hi")])`.
