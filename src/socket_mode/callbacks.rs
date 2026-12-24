@@ -84,6 +84,25 @@ where
         }
     }
 
+    /// Registers a callback for the greeting Slack sends on each new connection.
+    ///
+    /// ```
+    /// use slack_morphism::prelude::*;
+    /// use std::sync::Arc;
+    ///
+    /// async fn on_hello<SCHC: SlackClientHttpConnector + Send + Sync>(
+    ///     event: SlackSocketModeHelloEvent,
+    ///     _client: Arc<SlackClient<SCHC>>,
+    ///     _states: SlackClientEventsUserState,
+    /// ) {
+    ///     println!("Open connections: {}", event.num_connections);
+    /// }
+    ///
+    /// # fn callbacks<SCHC: SlackClientHttpConnector + Send + Sync + 'static>(
+    /// # ) -> SlackSocketModeListenerCallbacks<SCHC> {
+    /// SlackSocketModeListenerCallbacks::new().with_hello_events(on_hello)
+    /// # }
+    /// ```
     pub fn with_hello_events<F>(
         mut self,
         hello_events_fn: UserCallbackFunction<SlackSocketModeHelloEvent, F, SCHC>,
