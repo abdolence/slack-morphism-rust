@@ -6,7 +6,7 @@ async fn test_proxy_client() -> Result<(), Box<dyn std::error::Error + Send + Sy
     let proxy = {
         let https_connector = hyper_rustls::HttpsConnectorBuilder::new()
             .with_provider_and_native_roots(rustls::crypto::aws_lc_rs::default_provider())?
-            .https_only()
+            .https_or_http()
             .enable_http2()
             .build();
 

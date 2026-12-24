@@ -15,7 +15,7 @@ For example for proxy server config it might be used as:
     let proxy = {
         let https_connector = hyper_rustls::HttpsConnectorBuilder::new()
             .with_provider_and_native_roots(rustls::crypto::aws_lc_rs::default_provider())?
-            .https_only()
+            .https_or_http()
             .enable_http1()
             .build();
 
