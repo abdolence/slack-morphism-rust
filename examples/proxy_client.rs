@@ -5,8 +5,8 @@ use hyper_proxy2::{Intercept, Proxy, ProxyConnector};
 async fn test_proxy_client() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     let proxy = {
         let https_connector = hyper_rustls::HttpsConnectorBuilder::new()
-            .with_native_roots()?
-            .https_only()
+            .with_provider_and_native_roots(rustls::crypto::aws_lc_rs::default_provider())?
+            .https_or_http()
             .enable_http2()
             .build();
 

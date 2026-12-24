@@ -1,5 +1,7 @@
 use crate::api::SlackApiAppsConnectionOpenRequest;
 use crate::errors::*;
+#[cfg(feature = "__rustls-native-roots")]
+use crate::hyper_tokio::tls::native_roots_client_config;
 use crate::listener::SlackClientEventsListenerEnvironment;
 use crate::*;
 use futures_util::{SinkExt, StreamExt};
@@ -10,9 +12,12 @@ use tokio::net::TcpStream;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender};
 use tokio::sync::RwLock;
 use tokio::time::Instant;
+use tokio_tungstenite::tungstenite::handshake::client::Response;
 use tokio_tungstenite::tungstenite::Utf8Bytes;
 use tokio_tungstenite::*;
 use tracing::*;
+
+type SlackWssHandshake = (WebSocketStream<MaybeTlsStream<TcpStream>>, Response);
 
 #[derive(Clone)]
 pub struct SlackTungsteniteWssClientIdentity {
@@ -102,7 +107,7 @@ where
 
                 let url_to_connect = open_connection_res_url.value().to_string();
 
-                match connect_async(&url_to_connect).await {
+                match Self::connect_websocket(&url_to_connect).await {
                     Ok((_, response))
                         if !response.status().is_success()
                             && !response.status().is_informational() =>
@@ -148,6 +153,26 @@ where
                 None
             }
         }
+    }
+
+    /// Passes the TLS configuration explicitly: `connect_async` leaves the choice of crypto
+    /// provider to rustls, which panics when more than one is compiled in.
+    #[cfg(feature = "__rustls-native-roots")]
+    async fn connect_websocket(url: &str) -> tungstenite::Result<SlackWssHandshake> {
+        let tls_config = native_roots_client_config()?;
+
+        connect_async_tls_with_config(
+            url,
+            None,
+            false,
+            Some(Connector::Rustls(Arc::new(tls_config))),
+        )
+        .await
+    }
+
+    #[cfg(not(feature = "__rustls-native-roots"))]
+    async fn connect_websocket(url: &str) -> tungstenite::Result<SlackWssHandshake> {
+        connect_async(url).await
     }
 
     async fn connect_with_reconnections(

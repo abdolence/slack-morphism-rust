@@ -25,7 +25,11 @@ default = []
 signature-verifier = ["dep:sha2", "dep:subtle", "dep:hmac", "dep:hex"]
 hyper-base = ["dep:tokio", "dep:http-body-util", "dep:hyper", "dep:hyper-rustls", "dep:hyper-util", "dep:tokio-stream", "dep:tokio-tungstenite", "dep:signal-hook", "dep:signal-hook-tokio", "signature-verifier", "dep:async-recursion", "dep:base64", "dep:rand"]
 axum-base = ["hyper-base", "dep:axum", "dep:tower"]
-rustls-native-certs = ["tokio-tungstenite/rustls-native-certs", "tokio-tungstenite/rustls-tls-native-roots", "hyper-rustls/rustls-native-certs", "hyper-rustls/ring", "dep:rustls", "rustls/ring"]
+# Common to the two provider features below, not meant to be enabled on its own.
+__rustls-native-roots = ["tokio-tungstenite/rustls-native-certs", "tokio-tungstenite/rustls-tls-native-roots", "hyper-rustls/rustls-native-certs", "dep:rustls"]
+# Newer rustls 0.23 releases ignore `prefer-post-quantum`, older ones need it.
+rustls-native-certs = ["__rustls-native-roots", "hyper-rustls/aws-lc-rs", "rustls/aws_lc_rs", "rustls/prefer-post-quantum"]
+rustls-native-certs-ring = ["__rustls-native-roots", "hyper-rustls/ring", "rustls/ring"]
 hyper = ["hyper-base", "rustls-native-certs"]
 axum = ["axum-base", "hyper-base", "rustls-native-certs"]
 

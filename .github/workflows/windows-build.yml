@@ -8,8 +8,6 @@ permissions:
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref_protected && github.run_id || github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
-env:
-  AWS_LC_SYS_NO_ASM: true
 jobs:
   build:
     runs-on: windows-2025

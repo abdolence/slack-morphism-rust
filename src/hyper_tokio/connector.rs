@@ -1,5 +1,7 @@
 use crate::errors::*;
 use crate::hyper_tokio::ratectl::SlackTokioRateController;
+#[cfg(feature = "__rustls-native-roots")]
+use crate::hyper_tokio::tls::native_roots_client_config;
 use crate::hyper_tokio::Body;
 use crate::models::{SlackClientId, SlackClientSecret};
 use crate::*;
@@ -38,30 +40,16 @@ pub struct SlackClientHyperConnector<H: Send + Sync + Clone + connect::Connect> 
 pub type SlackClientHyperHttpsConnector =
     SlackClientHyperConnector<HttpsConnector<connect::HttpConnector>>;
 
-#[cfg(feature = "rustls-native-certs")]
+#[cfg(feature = "__rustls-native-roots")]
 impl SlackClientHyperConnector<HttpsConnector<connect::HttpConnector>> {
     pub fn new() -> std::io::Result<Self> {
         let https_connector = hyper_rustls::HttpsConnectorBuilder::new()
-            .with_provider_and_native_roots(default_crypto_provider())?
+            .with_tls_config(native_roots_client_config()?)
             .https_only()
             .enable_http2()
             .build();
         Ok(Self::with_connector(https_connector))
     }
-}
-
-/// The provider the application installed for the process wins, so that it can choose another one
-/// without building its own connector.
-#[cfg(feature = "rustls-native-certs")]
-fn default_crypto_provider() -> Arc<rustls::crypto::CryptoProvider> {
-    // Deprecated for its lack of post-quantum key exchange. It is the only provider that the
-    // `rustls-native-certs` feature compiles in.
-    #[allow(deprecated)]
-    let ring_provider = rustls::crypto::ring::default_provider;
-
-    rustls::crypto::CryptoProvider::get_default()
-        .cloned()
-        .unwrap_or_else(|| Arc::new(ring_provider()))
 }
 
 impl From<HttpsConnector<connect::HttpConnector>>

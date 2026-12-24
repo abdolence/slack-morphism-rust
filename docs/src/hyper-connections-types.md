@@ -14,8 +14,8 @@ For example for proxy server config it might be used as:
 
     let proxy = {
         let https_connector = hyper_rustls::HttpsConnectorBuilder::new()
-            .with_native_roots()?
-            .https_only()
+            .with_provider_and_native_roots(rustls::crypto::aws_lc_rs::default_provider())?
+            .https_or_http()
             .enable_http1()
             .build();
 
@@ -31,5 +31,8 @@ For example for proxy server config it might be used as:
     );
     
 ```
+
+The crypto provider in this snippet covers only TLS to an `https://` proxy, while TLS to Slack through the proxy is done
+by `hyper-proxy2`, with native-tls (the platform's TLS library) by default and without the TLS settings of this library.
 
 Please note that this configuration available only for Slack Client, and doesn't work for Socket Mode (WS) mode.

@@ -22,5 +22,14 @@ This library provided the following features:
 - `axum`:  Slack client support/binding for [axum framework](https://github.com/tokio-rs/axum) support.
 
 ### TLS-related configuration features
-By default, `hyper` and `axum` features use `rustls-native-certs` and `hyper-rustls/ring` setup for TLS configuration, 
-but you can switch off default-features and use `hyper-base` and `axum-base` features and have your own TLS configuration.
+The `hyper` and `axum` features use [rustls](https://github.com/rustls/rustls) with the
+[aws-lc-rs](https://github.com/aws/aws-lc-rs) crypto provider and the root certificates of the platform, for both
+the Web API client and Socket Mode. Connections prefer X25519MLKEM768, a key exchange that combines a classical and a
+post-quantum algorithm.
+
+If `aws-lc-rs` is a problem to build for your target, use `hyper-base` or `axum-base` with `rustls-native-certs-ring`.
+The [ring](https://github.com/briansmith/ring) provider has no post-quantum key exchange.
+
+To have your own TLS configuration, use only `hyper-base` or `axum-base` and create the client with
+`SlackClientHyperConnector::with_connector`. Socket Mode then needs a TLS feature of `tokio-tungstenite`, and a crypto
+provider if that feature is a rustls one.
