@@ -25,7 +25,7 @@ default = []
 signature-verifier = ["dep:sha2", "dep:subtle", "dep:hmac", "dep:hex"]
 hyper-base = ["dep:tokio", "dep:http-body-util", "dep:hyper", "dep:hyper-rustls", "dep:hyper-util", "dep:tokio-stream", "dep:tokio-tungstenite", "dep:signal-hook", "dep:signal-hook-tokio", "signature-verifier", "dep:async-recursion", "dep:base64", "dep:rand"]
 axum-base = ["hyper-base", "dep:axum", "dep:tower"]
-rustls-native-certs = ["tokio-tungstenite/rustls-native-certs", "tokio-tungstenite/rustls-tls-native-roots", "hyper-rustls/rustls-native-certs", "hyper-rustls/ring"]
+rustls-native-certs = ["tokio-tungstenite/rustls-native-certs", "tokio-tungstenite/rustls-tls-native-roots", "hyper-rustls/rustls-native-certs", "hyper-rustls/ring", "dep:rustls", "rustls/ring"]
 hyper = ["hyper-base", "rustls-native-certs"]
 axum = ["axum-base", "hyper-base", "rustls-native-certs"]
 
@@ -57,6 +57,7 @@ hyper-util = { version = "0.1", features = ["client", "client-legacy", "server",
 tokio = { version = "1", features = ["bytes", "macros", "rt-multi-thread", "signal", "tracing"], default-features = false, optional = true }
 tokio-stream = { version = "0.1", optional = true }
 hyper-rustls = { version = "0.27", features = ["http2", "native-tokio"], default-features = false, optional = true }
+rustls = { version = "0.23", features = ["std"], default-features = false, optional = true }
 tokio-tungstenite = { version = "0.30.0", features = [], optional = true }
 axum = { version = "0.8", optional = true }
 tower = { version = "0.5", optional = true }

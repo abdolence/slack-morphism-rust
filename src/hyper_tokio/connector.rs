@@ -42,12 +42,26 @@ pub type SlackClientHyperHttpsConnector =
 impl SlackClientHyperConnector<HttpsConnector<connect::HttpConnector>> {
     pub fn new() -> std::io::Result<Self> {
         let https_connector = hyper_rustls::HttpsConnectorBuilder::new()
-            .with_native_roots()?
+            .with_provider_and_native_roots(default_crypto_provider())?
             .https_only()
             .enable_http2()
             .build();
         Ok(Self::with_connector(https_connector))
     }
+}
+
+/// The provider the application installed for the process wins, so that it can choose another one
+/// without building its own connector.
+#[cfg(feature = "rustls-native-certs")]
+fn default_crypto_provider() -> Arc<rustls::crypto::CryptoProvider> {
+    // Deprecated for its lack of post-quantum key exchange. It is the only provider that the
+    // `rustls-native-certs` feature compiles in.
+    #[allow(deprecated)]
+    let ring_provider = rustls::crypto::ring::default_provider;
+
+    rustls::crypto::CryptoProvider::get_default()
+        .cloned()
+        .unwrap_or_else(|| Arc::new(ring_provider()))
 }
 
 impl From<HttpsConnector<connect::HttpConnector>>
