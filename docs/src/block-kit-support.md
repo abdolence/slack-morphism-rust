@@ -95,9 +95,9 @@ let greeting: SlackBlockMarkDownText = md!("Hey {}, welcome!", user_id.to_slack_
 
 Some fields require plain text specifically and reject markdown at the API
 level: block headers, button labels, and input labels are typed as
-`SlackBlockPlainTextOnly`, not `SlackBlockText`. Passing markdown there does
-not fail to compile — a plain string still converts — but Slack rejects the
-request at runtime with `invalid_blocks` if the string contains markdown
+`SlackBlockPlainTextOnly` instead of `SlackBlockText`. Passing markdown there
+does not fail to compile (a plain string still converts), but Slack rejects
+the request at runtime with `invalid_blocks` if the string contains markdown
 syntax Slack cannot render as plain text. Use `pt!`, or a bare string
 literal, for these fields.
 
